@@ -613,3 +613,79 @@
 }
 #bot-fab svg { color: inherit; }
 [data-theme="dark"] #bot-fab { color: #fff; }
+/* ==========================================
+   FIX Y MEJORAS DEL MINI-BOT
+   ========================================== */
+
+/* Asegurar que el log tenga el espacio correcto y scroll */
+.bot-log {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 300px; /* Altura fija para que no se aplaste */
+  padding: 16px;
+  overflow-y: auto;
+  background: var(--c-surface);
+}
+
+/* Forzar que los mensajes se vean como burbujas correctamente */
+.bot-log > div {
+  max-width: 85%;
+  padding: 10px 14px;
+  border-radius: var(--r-md);
+  font-size: 0.9rem;
+  line-height: 1.4;
+  word-wrap: break-word;
+}
+
+/* Si el JS no pone clases, lo forzamos por posición (el bot a la izq, user a la der) */
+.bot-log > div:nth-child(odd) {
+  align-self: flex-start;
+  background: var(--c-bg);
+  border: 1px solid var(--c-line);
+  color: var(--c-text);
+}
+.bot-log > div:nth-child(even) {
+  align-self: flex-end;
+  background: var(--c-accent);
+  color: var(--c-on-accent);
+  border: 1px solid var(--c-accent);
+}
+
+/* Si el JS sí usa las clases .bot y .me, respetarlas */
+.bot-log .msg.bot, .bot-log .bot {
+  align-self: flex-start !important;
+  background: var(--c-bg) !important;
+  color: var(--c-text) !important;
+  border: 1px solid var(--c-line) !important;
+}
+.bot-log .msg.me, .bot-log .me {
+  align-self: flex-end !important;
+  background: var(--c-accent) !important;
+  color: var(--c-on-accent) !important;
+  border: 1px solid var(--c-accent) !important;
+}
+
+/* Mejorar el área de preguntas rápidas (chips) */
+.bot-quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--c-line);
+  background: var(--c-surface);
+}
+.bot-quick .chip {
+  cursor: pointer;
+  background: var(--c-bg);
+  border: 1px solid var(--c-line);
+  color: var(--c-text);
+  font-size: 0.75rem;
+  padding: 6px 10px;
+  border-radius: 99px;
+  transition: all 0.2s;
+}
+.bot-quick .chip:hover {
+  border-color: var(--c-accent);
+  color: var(--c-accent);
+}
