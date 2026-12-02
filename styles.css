@@ -611,3 +611,5 @@
   }
   .reveal { opacity: 1; transform: none; }
 }
+#bot-fab svg { color: inherit; }
+[data-theme="dark"] #bot-fab { color: #fff; }
