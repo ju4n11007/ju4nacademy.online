@@ -5,9 +5,7 @@
   /* ===== CONFIGURACIÓN (edita aquí) ===== */
   const CONFIG = {
     instagram: 'ju4n_Tech.404',
-    // Opcional: endpoint tipo Formspree ("https://formspree.io/f/xxxx"). Vacío = el mensaje se copia y se abre Instagram.
     formEndpoint: '',
-    // Opcional: tu proxy de IA (backend). NUNCA pongas una API key en este archivo.
     botEndpoint: ''
   };
   const IG_URL = `https://ig.me/m/${CONFIG.instagram}`;
@@ -26,6 +24,115 @@
     web:          { label: 'Crear una web',   cmd: 'ju4n build --web',   steps: ['Desarrollo web desde cero', 'Seguridad informática básica'] },
     seguridad:    { label: 'Protegerme',      cmd: 'ju4n protect --me',  steps: ['Seguridad informática básica', 'Optimización de sistemas'] },
     video:        { label: 'Editar video',    cmd: 'ju4n edit --video',  steps: ['Edición de video', 'Optimización de sistemas'] }
+  };
+
+  /* ===== BANCO DE PREGUNTAS PARA EJERCICIOS ===== */
+  const baseDeDatosPreguntas = {
+    reparacion: [
+      { pregunta: "¿Qué componente es conocido como el 'cerebro' de la PC?", opciones: ["Memoria RAM", "CPU (Procesador)", "Disco Duro", "Fuente de Poder"], respuestaCorrecta: 1 },
+      { pregunta: "Si la PC no enciende y no hay luces, ¿qué deberías revisar primero?", opciones: ["El sistema operativo", "La fuente de poder", "El mouse", "El monitor"], respuestaCorrecta: 1 },
+      { pregunta: "¿Qué herramienta se usa para aplicar pasta térmica?", opciones: ["Un destornillador", "Un hisopo", "El dedo o una tarjeta", "Un imán"], respuestaCorrecta: 2 }
+    ],
+    optimizacion: [
+      { pregunta: "¿Qué es recomendable hacer para acelerar un PC lento?", opciones: ["Desinstalar programas innecesarios", "Instalar más antivirus", "Bajar la RAM", "Apagar el ventilador"], respuestaCorrecta: 0 },
+      { pregunta: "¿Qué disco mejora más el rendimiento general?", opciones: ["HDD", "SSD", "Disquete", "CD-ROM"], respuestaCorrecta: 1 },
+      { pregunta: "¿Cada cuánto conviene limpiar el polvo del equipo?", opciones: ["Nunca", "Cada 5 años", "Cada 6-12 meses", "Solo cuando falla"], respuestaCorrecta: 2 }
+    ],
+    web: [
+      { pregunta: "¿Qué significa HTML?", opciones: ["HyperText Markup Language", "High Tech Modern Language", "Home Tool Markup Language", "Hyperlink Text Mode Language"], respuestaCorrecta: 0 },
+      { pregunta: "¿Qué etiqueta se usa para crear un enlace?", opciones: ["<p>", "<a>", "<img>", "<div>"], respuestaCorrecta: 1 },
+      { pregunta: "¿Cuál es el lenguaje principal para dar estilos a una página web?", opciones: ["JavaScript", "Python", "CSS", "SQL"], respuestaCorrecta: 2 }
+    ],
+    seguridad: [
+      { pregunta: "¿Cuál es una contraseña más segura?", opciones: ["123456", "MiNombre2024", "P@ssw0rd!Segur4", "qwerty"], respuestaCorrecta: 2 },
+      { pregunta: "¿Qué es el phishing?", opciones: ["Un tipo de virus", "Un engaño para robar datos", "Una red social", "Un firewall"], respuestaCorrecta: 1 },
+      { pregunta: "¿Qué debes hacer si recibes un correo sospechoso?", opciones: ["Abrir el enlace", "Reenviarlo", "No hacer clic y reportarlo", "Descargar el archivo"], respuestaCorrecta: 2 }
+    ],
+    video: [
+      { pregunta: "¿Qué significa editar video en 'línea de tiempo'?", opciones: ["Grabar en vivo", "Organizar clips en orden", "Comprimir el video", "Subir a YouTube"], respuestaCorrecta: 1 },
+      { pregunta: "¿Qué formato de video es más común para editar?", opciones: ["MP3", "MP4", "JPG", "PDF"], respuestaCorrecta: 1 },
+      { pregunta: "¿Qué es un 'corte' en edición?", opciones: ["Un efecto", "Cambiar de un clip a otro", "Subir el volumen", "Agregar música"], respuestaCorrecta: 1 }
+    ]
+  };
+
+  let cursoActualEjercicio = "";
+
+  /* ===== FUNCIONES GLOBALES DE EJERCICIO (para onclick) ===== */
+  window.abrirEjercicio = function(cursoId, tituloCurso) {
+    if (!baseDeDatosPreguntas[cursoId]) {
+      alert("Aún no hay ejercicios para este curso. ¡Pronto los habrá!");
+      return;
+    }
+    cursoActualEjercicio = cursoId;
+    const preguntas = baseDeDatosPreguntas[cursoId];
+    const contenedor = document.getElementById('contenedor-preguntas');
+    
+    contenedor.innerHTML = '';
+    contenedor.style.display = 'block';
+    document.getElementById('resultado-ejercicio').style.display = 'none';
+    document.getElementById('btn-enviar-respuestas').style.display = 'block';
+    document.getElementById('modal-titulo').textContent = `Ejercicio: ${tituloCurso}`;
+
+    preguntas.forEach((p, index) => {
+      let html = `<div class="pregunta">`;
+      html += `<p>${index + 1}. ${p.pregunta}</p>`;
+      p.opciones.forEach((opcion, opIndex) => {
+        html += `
+          <label class="opcion">
+            <input type="radio" name="pregunta_${index}" value="${opIndex}">
+            ${opcion}
+          </label>`;
+      });
+      html += `</div>`;
+      contenedor.innerHTML += html;
+    });
+
+    document.getElementById('modal-ejercicio').classList.add('activo');
+  };
+
+  window.cerrarModal = function() {
+    document.getElementById('modal-ejercicio').classList.remove('activo');
+  };
+
+  window.evaluarRespuestas = function() {
+    const preguntas = baseDeDatosPreguntas[cursoActualEjercicio];
+    let aciertos = 0;
+    let todasRespondidas = true;
+
+    preguntas.forEach((p, index) => {
+      const seleccionada = document.querySelector(`input[name="pregunta_${index}"]:checked`);
+      if (seleccionada) {
+        if (parseInt(seleccionada.value) === p.respuestaCorrecta) aciertos++;
+      } else {
+        todasRespondidas = false;
+      }
+    });
+
+    if (!todasRespondidas) {
+      alert("Por favor, responde todas las preguntas antes de enviar.");
+      return;
+    }
+
+    let estrellas = 0;
+    if (aciertos === 3) estrellas = 5;
+    else if (aciertos === 2) estrellas = 4;
+    else if (aciertos === 1) estrellas = 2;
+
+    document.getElementById('contenedor-preguntas').style.display = 'none';
+    document.getElementById('btn-enviar-respuestas').style.display = 'none';
+    
+    const contEstrellas = document.getElementById('estrellas-resultado');
+    contEstrellas.innerHTML = '';
+    for (let i = 0; i < 5; i++) {
+      contEstrellas.innerHTML += i < estrellas ? '★' : '<span class="estrella-vacia">★</span>';
+    }
+
+    const texto = document.getElementById('texto-resultado');
+    if (estrellas === 5) texto.textContent = `¡Excelente! Acertaste ${aciertos} de 3. ¡Eres un experto!`;
+    else if (estrellas >= 3) texto.textContent = `¡Buen trabajo! Acertaste ${aciertos} de 3. Sigue practicando.`;
+    else texto.textContent = `Acertaste ${aciertos} de 3. Te recomendamos repasar el material del curso.`;
+
+    document.getElementById('resultado-ejercicio').style.display = 'block';
   };
 
   const $ = (s, r = document) => r.querySelector(s);
@@ -69,14 +176,21 @@
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12 });
   document.querySelectorAll('.reveal').forEach(el => io.observe(el));
 
-  /* ===== Cursos ===== */
+  /* ===== Cursos (MODIFICADO: ahora con botón de ejercicio) ===== */
   $('#grid').innerHTML = COURSES.map(c => `
-    <a class="card glow" href="${c.href}">
-      <div class="card-top"><small>${LEVELS[c.level - 1]}</small>
-        <span class="level" role="img" aria-label="Nivel: ${LEVELS[c.level - 1]}">${[1, 2, 3].map(n => `<i class="${n <= c.level ? 'on' : ''}"></i>`).join('')}</span></div>
-      <h3>${esc(c.title)}</h3><p>${esc(c.desc)}</p>
+    <div class="card glow">
+      <div class="card-top">
+        <small>${LEVELS[c.level - 1]}</small>
+        <span class="level" role="img" aria-label="Nivel: ${LEVELS[c.level - 1]}">${[1, 2, 3].map(n => `<i class="${n <= c.level ? 'on' : ''}"></i>`).join('')}</span>
+      </div>
+      <h3>${esc(c.title)}</h3>
+      <p>${esc(c.desc)}</p>
       <ul class="skills">${c.skills.map(s => `<li>${esc(s)}</li>`).join('')}</ul>
-    </a>`).join('');
+      <div class="card-actions">
+        <button class="btn-ejercicio-card" onclick="abrirEjercicio('${c.area}', '${esc(c.title)}')">📝 Ejercicio</button>
+        <a href="${c.href}" class="btn primary">Ver curso</a>
+      </div>
+    </div>`).join('');
 
   /* ===== Ruta interactiva ===== */
   const chips = $('.chips'), route = $('#route');
@@ -106,7 +220,7 @@
 
   form.addEventListener('submit', async e => {
     e.preventDefault();
-    if (form.web.value) return; // honeypot anti-bots
+    if (form.web.value) return;
     const fields = [...form.querySelectorAll('input[name=nombre],select,textarea')];
     if (!fields.map(validate).every(Boolean)) { status.textContent = 'Revisa los campos marcados.'; return; }
 
@@ -151,7 +265,7 @@
     log.appendChild(m); log.scrollTop = log.scrollHeight; return m;
   }
   async function reply(q) {
-    if (CONFIG.botEndpoint) { // modo IA real vía tu backend
+    if (CONFIG.botEndpoint) {
       try {
         const r = await fetch(CONFIG.botEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q }) });
         const j = await r.json(); return esc(j.reply || '').replace(/\n/g, '<br>') || FALLBACK;
