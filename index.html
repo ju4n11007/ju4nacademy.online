@@ -195,6 +195,28 @@
 </div>
 <!-- FIN MINI-BOT -->
 
+<!-- ========================================== -->
+<!-- MODAL DE EJERCICIO INTERACTIVO               -->
+<!-- ========================================== -->
+<div id="modal-ejercicio" class="modal-ejercicio" aria-hidden="true">
+    <div class="modal-contenido" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
+        <span class="cerrar-modal" onclick="cerrarModal()" aria-label="Cerrar">&times;</span>
+        
+        <h3 id="modal-titulo" style="margin-bottom: 20px; font-family: var(--font-head);">Ejercicio</h3>
+        
+        <div id="contenedor-preguntas"></div>
+
+        <button id="btn-enviar-respuestas" onclick="evaluarRespuestas()">Enviar Respuestas</button>
+
+        <div id="resultado-ejercicio" style="display: none;">
+            <h3 style="font-family: var(--font-head); margin-bottom: 15px;">¡Resultados!</h3>
+            <div id="estrellas-resultado"></div>
+            <p id="texto-resultado" style="color: var(--c-muted); font-size: 1rem; margin-bottom: 20px;"></p>
+            <button class="btn primary" onclick="cerrarModal()" style="margin-top: 10px;">Cerrar</button>
+        </div>
+    </div>
+</div>
+
 <!-- Scripts existentes de la página -->
 <script src="app.js" defer></script>
 
@@ -230,7 +252,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const botForm = document.getElementById('bot-form');
   const botIn = document.getElementById('bot-in');
 
-  // 1. Definimos MUCHAS MÁS preguntas rápidas
   const preguntasRapidas = [
     "¿Es gratis?",
     "¿Qué cursos hay?",
@@ -240,7 +261,6 @@ document.addEventListener('DOMContentLoaded', () => {
     "Contacto"
   ];
 
-  // 2. Las inyectamos en la zona de chips
   if (quickZone) {
     quickZone.innerHTML = '';
     preguntasRapidas.forEach(pregunta => {
@@ -250,22 +270,18 @@ document.addEventListener('DOMContentLoaded', () => {
       btn.textContent = pregunta;
       btn.onclick = () => {
         botIn.value = pregunta;
-        // Disparamos el evento submit del formulario existente
         botForm.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
       };
       quickZone.appendChild(btn);
     });
   }
 
-  // 3. Añadimos un estilo forzado a los mensajes que se generen (por si acaso)
-  // Esto es un observador que vigila si se añaden mensajes nuevos
   if (botLog) {
     const observer = new MutationObserver((mutations) => {
       mutations.forEach((mutation) => {
         if (mutation.addedNodes.length) {
           mutation.addedNodes.forEach(node => {
             if (node.nodeType === 1 && node.tagName === 'DIV' && !node.classList.contains('msg')) {
-              // Si el app.js no le puso clase, se la ponemos nosotros
               node.classList.add('msg');
             }
           });
