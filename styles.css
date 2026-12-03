@@ -775,3 +775,49 @@
   border-color: var(--c-accent);
   color: var(--c-accent);
 }
+/* ==========================================
+   ACCIONES DENTRO DE LA TARJETA DE CURSO
+   ========================================== */
+.card-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.btn-ejercicio-card {
+  background: transparent;
+  border: 1px solid var(--c-accent);
+  color: var(--c-accent);
+  padding: 8px 14px;
+  border-radius: var(--r-md);
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: background var(--dur-fast), color var(--dur-fast), transform var(--dur-fast);
+}
+.btn-ejercicio-card:hover {
+  background: var(--c-accent);
+  color: var(--c-on-accent);
+  transform: translateY(-1px);
+}
+
+.card-actions .btn {
+  flex: 1;
+  min-width: 120px;
+}
+
+/* Texto de la tarjeta dentro de un div (ya no es un <a>) */
+.card {
+  cursor: default;
+}
+.card h3 {
+  margin: var(--sp-2) 0;
+  font-size: var(--fs-h3);
+  transition: color var(--dur-fast);
+}
+.card:hover h3 {
+  color: var(--c-accent);
+}
