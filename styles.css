@@ -17,6 +17,7 @@
       4.8  Formulario de contacto
       4.9  Footer
       4.10 Mini-bot
+      4.11 Modal de ejercicios interactivos (NUEVO)
    5. Utilidades y movimiento
    ========================================================================== */
 
@@ -27,7 +28,6 @@
 /* 1. TOKENS -------------------------------------------------------------- */
 @layer tokens {
   :root {
-    /* Color · claro (por defecto) */
     --c-bg:        #ffffff;
     --c-surface:   #f5f6fb;
     --c-text:      #0f1222;
@@ -38,7 +38,6 @@
     --c-warm:      #ffd84d;
     --c-danger:    #d93b3b;
 
-    /* Tipografía */
     --font-head: "Bricolage Grotesque", system-ui, sans-serif;
     --font-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
     --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -51,26 +50,21 @@
     --fs-h2:   clamp(1.8rem, 5vw, 3rem);
     --fs-h1:   clamp(2.2rem, 6.5vw, 3.9rem);
 
-    /* Espaciado (escala de 4px) */
     --sp-1: .25rem;  --sp-2: .5rem;   --sp-3: .75rem;  --sp-4: 1rem;
     --sp-5: 1.5rem;  --sp-6: 2rem;    --sp-7: 3rem;    --sp-8: 4.5rem;
 
-    /* Forma */
     --r-sm:   8px;
     --r-md:   12px;
     --r-lg:   16px;
     --r-pill: 999px;
 
-    /* Layout */
     --w-page:   1080px;
     --h-header: 60px;
 
-    /* Capas (z-index) */
     --z-header: 20;
     --z-bot:    30;
     --z-skip:   99;
 
-    /* Movimiento */
     --ease:     cubic-bezier(.2, .7, .2, 1);
     --dur-fast: .2s;
     --dur-base: .3s;
@@ -439,7 +433,6 @@
     font: 600 var(--fs-xs) var(--font-mono);
   }
 
-  /* La terminal conserva su look oscuro en ambos temas */
   .term { border: 0; border-radius: var(--r-lg); background: #0f1222; color: #eceefb; box-shadow: 0 24px 60px -24px rgb(15 18 34 / .45); }
   .term-bar { border-bottom-color: #262b45; color: #9aa1bd; }
   .term-bar i { background: #262b45; }
@@ -464,12 +457,10 @@
     .stats > div + div { border-left: 1px solid var(--c-line); }
   }
 
-  /* 4.4c Encabezado de sección ------------------------------------------- */
   .section-head { margin-bottom: var(--sp-6); }
   .section-head h2 { margin-bottom: var(--sp-3); }
   .section-head .lead { margin: 0; }
 
-  /* 4.7b Tarjeta de curso: nivel y habilidades --------------------------- */
   .card-top { display: flex; align-items: center; justify-content: space-between; }
   .level { display: inline-flex; gap: 4px; }
   .level i { width: 8px; height: 8px; border-radius: 50%; background: var(--c-line); }
@@ -484,14 +475,12 @@
   }
   .card:hover h3 { color: var(--c-accent); }
 
-  /* 4.5b Bloques "cómo aprendes" ----------------------------------------- */
   .features { display: grid; gap: var(--sp-5); }
   @media (min-width: 800px) { .features { grid-template-columns: repeat(3, 1fr); gap: var(--sp-6); } }
   .features li { padding-top: var(--sp-4); border-top: 2px solid var(--c-accent); }
   .features h3 { margin-bottom: var(--sp-2); font-size: var(--fs-h3); }
   .features p { color: var(--c-muted); margin: 0; }
 
-  /* 4.6b Preguntas frecuentes -------------------------------------------- */
   .faq { max-width: 760px; border-top: 1px solid var(--c-line); }
   .faq details { border-bottom: 1px solid var(--c-line); }
   .faq summary {
@@ -578,6 +567,108 @@
   }
   #bot-in:focus { outline: none; border-color: var(--c-accent); }
   #bot-form .btn { padding: .5rem var(--sp-4); }
+
+  /* 4.11 MODAL DE EJERCICIOS INTERACTIVOS (NUEVO) ----------------------- */
+  .modal-ejercicio {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    left: 0; top: 0;
+    width: 100%; height: 100%;
+    background-color: rgba(0,0,0,0.65);
+    backdrop-filter: blur(4px);
+    justify-content: center;
+    align-items: center;
+    padding: var(--sp-4);
+  }
+
+  .modal-ejercicio.activo {
+    display: flex;
+  }
+
+  .modal-contenido {
+    background: var(--c-bg);
+    color: var(--c-text);
+    padding: var(--sp-6);
+    border-radius: var(--r-lg);
+    border: 1px solid var(--c-line);
+    width: 100%;
+    max-width: 560px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 20px 50px -12px rgba(0,0,0,0.5);
+    position: relative;
+  }
+
+  .cerrar-modal {
+    position: absolute;
+    top: var(--sp-3);
+    right: var(--sp-4);
+    font-size: 28px;
+    cursor: pointer;
+    color: var(--c-muted);
+    line-height: 1;
+    transition: color var(--dur-fast);
+  }
+  .cerrar-modal:hover { color: var(--c-danger); }
+
+  .pregunta {
+    margin-bottom: var(--sp-5);
+    text-align: left;
+  }
+  .pregunta p {
+    font-weight: 700;
+    margin-bottom: var(--sp-2);
+    font-size: .95rem;
+    color: var(--c-text);
+  }
+
+  .opcion {
+    display: block;
+    margin-bottom: var(--sp-2);
+    cursor: pointer;
+    padding: .6rem .8rem;
+    border-radius: var(--r-md);
+    border: 1px solid var(--c-line);
+    transition: background var(--dur-fast), border-color var(--dur-fast);
+    font-size: .9rem;
+    color: var(--c-muted);
+  }
+  .opcion:hover {
+    background: var(--c-surface);
+    border-color: var(--c-accent);
+  }
+  .opcion input {
+    margin-right: 8px;
+    accent-color: var(--c-accent);
+  }
+
+  #btn-enviar-respuestas {
+    background: var(--c-accent);
+    color: var(--c-on-accent);
+    border: none;
+    padding: .9rem;
+    width: 100%;
+    border-radius: var(--r-md);
+    cursor: pointer;
+    font-size: 1rem;
+    font-weight: 700;
+    font-family: var(--font-mono);
+    margin-top: var(--sp-2);
+    transition: opacity var(--dur-fast), transform var(--dur-fast);
+  }
+  #btn-enviar-respuestas:hover { opacity: .9; transform: translateY(-1px); }
+
+  #estrellas-resultado {
+    font-size: 48px;
+    color: var(--c-warm);
+    margin: var(--sp-4) 0;
+    letter-spacing: 6px;
+    text-align: center;
+  }
+  .estrella-vacia {
+    color: var(--c-line);
+  }
 }
 
 
@@ -617,18 +708,16 @@
    FIX Y MEJORAS DEL MINI-BOT
    ========================================== */
 
-/* Asegurar que el log tenga el espacio correcto y scroll */
 .bot-log {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  height: 300px; /* Altura fija para que no se aplaste */
+  height: 300px;
   padding: 16px;
   overflow-y: auto;
   background: var(--c-surface);
 }
 
-/* Forzar que los mensajes se vean como burbujas correctamente */
 .bot-log > div {
   max-width: 85%;
   padding: 10px 14px;
@@ -638,7 +727,6 @@
   word-wrap: break-word;
 }
 
-/* Si el JS no pone clases, lo forzamos por posición (el bot a la izq, user a la der) */
 .bot-log > div:nth-child(odd) {
   align-self: flex-start;
   background: var(--c-bg);
@@ -652,7 +740,6 @@
   border: 1px solid var(--c-accent);
 }
 
-/* Si el JS sí usa las clases .bot y .me, respetarlas */
 .bot-log .msg.bot, .bot-log .bot {
   align-self: flex-start !important;
   background: var(--c-bg) !important;
@@ -666,7 +753,6 @@
   border: 1px solid var(--c-accent) !important;
 }
 
-/* Mejorar el área de preguntas rápidas (chips) */
 .bot-quick {
   display: flex;
   flex-wrap: wrap;
